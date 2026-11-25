@@ -4,11 +4,18 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
+import authRoutes from './routes/auth.js';
 import {
   ALLOWED_IMAGE_TYPES,
   buildGeminiRequest,
   parseBillAnswer,
 } from './aiBill.js';
+import dns from 'node:dns';
+
+// Some networks block the SRV lookup Node uses for MongoDB Atlas.
+// Asking Google DNS directly fixes "querySrv ECONNREFUSED".
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const app = express();
 
@@ -21,6 +28,8 @@ const THINKING_LEVELS = ['low', 'medium', 'high'];
 
 app.use(cors({ origin: CLIENT_ORIGIN }));
 app.use(express.json({ limit: '25mb' }));
+// Login / signup routes (MongoDB)
+app.use('/api/auth', authRoutes);
 
 // 1. Is the server running? (never shows the key itself)
 app.get('/api/health', (req, res) => {
@@ -174,6 +183,30 @@ app.use((error, req, res, next) => {
   console.error('Server error:', error && error.message);
   res.status(500).json({ error: 'Server error.' });
 });
+
+// Connect to MongoDB first, then start the server.
+// If MongoDB cannot be reached, the server still starts (Gemini bill reader keeps working)
+// and the login routes answer with a clear error instead of crashing.
+const MONGODB_URI = process.env.MONGODB_URI;
+
+async function connectDatabase() {
+  if (!MONGODB_URI) {
+    console.error('MONGODB_URI is missing in .env. Login will not work.');
+    return;
+  }
+
+  try {
+    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+    console.log('MongoDB connected.');
+  } catch (error) {
+    console.error('MongoDB connection failed:', error && error.message);
+  }
+}
+
+// Stop requests from waiting forever when the database is down
+mongoose.set('bufferCommands', false);
+
+connectDatabase();
 
 app.listen(PORT, () => {
   console.log(`MyMoney server running on http://localhost:${PORT}`);
