@@ -1,5 +1,5 @@
 // server/routes/data.js
-// Reads and saves the logged-in user's data.
+// Reads, saves and deletes the logged-in user's data.
 // Every route needs the login token. A user can only touch his OWN data,
 // because every query uses userId = req.user._id (from the token, never from the browser).
 // Every route has try/catch, so a bad request never crashes the server.
@@ -101,6 +101,24 @@ function cleanFields(body, extraBlocked = []) {
   });
 
   return copy;
+}
+
+// The id in the web address is always text ("111"). Expenses and incomes use
+// number ids, so a numeric-looking text is turned back into a number.
+// Returns an array of possible ids to match (the text AND the number).
+function idCandidates(rawId) {
+  const text = String(rawId || '').trim();
+
+  if (!text || text.length > 200) return [];
+
+  const candidates = [text];
+
+  if (/^-?\d+(\.\d+)?$/.test(text)) {
+    const asNumber = Number(text);
+    if (Number.isFinite(asNumber)) candidates.push(asNumber);
+  }
+
+  return candidates;
 }
 
 // GET /api/data/:type   (needs the login token)
@@ -248,6 +266,50 @@ router.post('/:type', requireAuth, requireDatabase, checkType, async (req, res) 
 
     console.error('Data save failed:', error && error.message);
     res.status(500).json({ error: 'Could not save your data.' });
+  }
+});
+
+// DELETE /api/data/:type/:id   (needs the login token)
+// Deletes exactly ONE item of the logged-in user. There is no "delete everything"
+// route, and the budget cannot be deleted. If the id is not found, nothing happens.
+//   Examples: DELETE /api/data/expenses/111
+//             DELETE /api/data/borrowLendTrash/<record id>
+router.delete('/:type/:id', requireAuth, requireDatabase, checkType, async (req, res) => {
+  try {
+    const type = String(req.params.type);
+    const userId = req.user._id;
+
+    if (type === BUDGET_TYPE) {
+      return res.status(405).json({ error: 'The budget cannot be deleted.' });
+    }
+
+    const ids = idCandidates(req.params.id);
+
+    if (ids.length === 0) {
+      return res.status(400).json({ error: 'Please give the id of the item to delete.' });
+    }
+
+    let result;
+
+    if (Object.prototype.hasOwnProperty.call(TRASH_TYPES, type)) {
+      result = await Trash.deleteOne({
+        userId,
+        kind: TRASH_TYPES[type],
+        itemId: { $in: ids },
+      });
+    } else {
+      result = await LIST_MODELS[type].deleteOne({
+        userId,
+        clientId: { $in: ids },
+      });
+    }
+
+    const deleted = (result && result.deletedCount) || 0;
+
+    res.json({ ok: true, type, deleted });
+  } catch (error) {
+    console.error('Data delete failed:', error && error.message);
+    res.status(500).json({ error: 'Could not delete the item.' });
   }
 });
 
