@@ -6,6 +6,7 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
+import dataRoutes from './routes/data.js';
 import {
   ALLOWED_IMAGE_TYPES,
   buildGeminiRequest,
@@ -30,6 +31,7 @@ app.use(cors({ origin: CLIENT_ORIGIN }));
 app.use(express.json({ limit: '25mb' }));
 // Login / signup routes (MongoDB)
 app.use('/api/auth', authRoutes);
+app.use('/api/data', dataRoutes);
 
 // 1. Is the server running? (never shows the key itself)
 app.get('/api/health', (req, res) => {
