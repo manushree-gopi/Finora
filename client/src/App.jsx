@@ -13,7 +13,7 @@ import Backup from './components/Backup';
 import DatePicker, { isFutureDate } from './components/DatePicker';
 import BillAttach from './components/BillAttach';
 import { PreviewModal, downloadStoredFile } from './components/FilePreview';
-import { saveFile } from './utils/fileStore';
+import { saveFile, syncPendingFiles } from './utils/fileStore';
 import { useServerSync } from './utils/serverSync';
 import {
   DOCUMENT_CATEGORIES,
@@ -133,6 +133,14 @@ function App() {
         : sync.unsynced
           ? 'Not synced yet'
           : '';
+
+            // When the server data is loaded, upload the bill files that are still waiting.
+  // The document details are on the server by then. Never throws.
+  useEffect(() => {
+    if (sync.status !== 'online') return;
+
+    syncPendingFiles().catch(() => {});
+  }, [sync.status]);
 
   // Form states
   const [description, setDescription] = useState('');
