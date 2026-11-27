@@ -14,6 +14,7 @@ import DatePicker, { isFutureDate } from './components/DatePicker';
 import BillAttach from './components/BillAttach';
 import { PreviewModal, downloadStoredFile } from './components/FilePreview';
 import { saveFile } from './utils/fileStore';
+import { useServerSync } from './utils/serverSync';
 import {
   DOCUMENT_CATEGORIES,
   getFileType,
@@ -110,6 +111,28 @@ function App() {
 
   // Reminders (saved in localStorage under the key "reminders")
   const [reminders, setReminders] = useState(() => loadList('reminders'));
+
+    // Server sync: loads the data from the server after login and saves every change.
+  // Local account or server off: nothing changes, localStorage is used as before.
+  const sync = useServerSync(currentUser ? currentUser.email : null, {
+    expenses: { value: expenses, set: setExpenses },
+    incomes: { value: incomes, set: setIncomes },
+    budget: { value: budget, set: setBudget },
+    savingsGoals: { value: savingsGoals, set: setSavingsGoals },
+    borrowLend: { value: borrowLend, set: setBorrowLend },
+    documents: { value: documents, set: setDocuments },
+    reminders: { value: reminders, set: setReminders }
+  });
+
+  // Small status text shown next to the user name
+  const syncLabel =
+    sync.status === 'loading'
+      ? 'Syncing...'
+      : sync.status === 'offline'
+        ? 'Offline (saved on this device)'
+        : sync.unsynced
+          ? 'Not synced yet'
+          : '';
 
   // Form states
   const [description, setDescription] = useState('');
@@ -597,6 +620,12 @@ function App() {
 
             <div className="dashboard-user">
               {currentUser.name}
+
+              {syncLabel && (
+                <small style={{ marginLeft: 8, opacity: 0.7 }}>
+                  {syncLabel}
+                </small>
+              )}
             </div>
 
           </header>
