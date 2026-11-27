@@ -6,6 +6,14 @@ import {
   describeBackup,
   restoreBackup,
 } from '../utils/backupUtils';
+import { getSessionUser } from '../utils/accountTypes';
+import { hasServerLogin } from '../utils/api';
+import {
+  isMigrated,
+  migrateLegacyData,
+  migrateLegacyFiles,
+  finishMigration,
+} from '../utils/migrate';
 
 function Backup() {
   const [busy, setBusy] = useState(false);
@@ -14,6 +22,71 @@ function Backup() {
   const [lastBackup, setLastBackup] = useState(
     localStorage.getItem('lastBackupAt') || ''
   );
+
+    // ----- Migrate old local data to the server -----
+  const sessionUser = getSessionUser();
+  const userEmail = sessionUser ? sessionUser.email : '';
+  const serverLogin = hasServerLogin();
+
+  const [migrating, setMigrating] = useState(false);
+  const [migrateText, setMigrateText] = useState('');
+  const [migrated, setMigrated] = useState(() => isMigrated(userEmail));
+  const [needReload, setNeedReload] = useState(false);
+
+  const handleMigrate = async () => {
+    if (migrating) return;
+
+    if (!userEmail || !serverLogin) {
+      setMessage({
+        type: 'error',
+        text: 'Please login with a server account first.',
+      });
+      return;
+    }
+
+    if (
+      !window.confirm(
+        `The old data saved in this browser will be copied to the server account "${userEmail}". A safety backup file will download first. Your local data will NOT be deleted. Continue?`
+      )
+    ) {
+      return;
+    }
+
+    setMigrating(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      const dataResult = await migrateLegacyData(userEmail, setMigrateText);
+
+      if (!dataResult.ok) {
+        setMessage({ type: 'error', text: dataResult.message });
+        return;
+      }
+
+      const fileResult = await migrateLegacyFiles(userEmail, setMigrateText);
+
+      if (!fileResult.ok) {
+        setMessage({ type: 'error', text: fileResult.message });
+        return;
+      }
+
+      finishMigration(userEmail);
+      setMigrated(true);
+      setNeedReload(true);
+      setMessage({
+        type: 'success',
+        text: `${dataResult.message} ${fileResult.message} Please reload the page to see your data.`,
+      });
+    } catch (error) {
+      setMessage({
+        type: 'error',
+        text: 'Migration stopped. You can run it again safely.',
+      });
+    } finally {
+      setMigrating(false);
+      setMigrateText('');
+    }
+  };
 
   const handleBackup = async () => {
     setBusy(true);
@@ -142,6 +215,50 @@ function Backup() {
               {busy ? 'Restoring...' : '↩ Restore this backup'}
             </button>
           </div>
+        )}
+      </div>
+
+            <div className="bk-section">
+        <h3>Move old data to the server</h3>
+        <p>
+          Copies the data saved in this browser (expenses, income, budget,
+          goals, loans, reminders, documents and bill files) to your server
+          account. A safety backup downloads first. Nothing is deleted from
+          this browser.
+        </p>
+
+        {!serverLogin && (
+          <p className="bk-last">
+            Login with a server account to use this.
+          </p>
+        )}
+
+        {serverLogin && migrated && !needReload && (
+          <p className="bk-last">
+            Already moved once. You can run it again safely (no duplicates).
+          </p>
+        )}
+
+        {migrating && migrateText && (
+          <p className="bk-last">{migrateText}</p>
+        )}
+
+        <button
+          className="bk-submit"
+          onClick={handleMigrate}
+          disabled={busy || migrating || !serverLogin}
+        >
+          {migrating ? 'Please wait...' : '⬆ Move old data to server'}
+        </button>
+
+        {needReload && (
+          <button
+            className="bk-submit"
+            style={{ marginLeft: 8 }}
+            onClick={() => window.location.reload()}
+          >
+            ⟳ Reload page
+          </button>
         )}
       </div>
 
