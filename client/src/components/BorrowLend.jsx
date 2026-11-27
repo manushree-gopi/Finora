@@ -3,6 +3,7 @@ import DatePicker, { isFutureDate } from './DatePicker';
 import BillAttach from './BillAttach';
 import { PreviewModal, downloadStoredFile } from './FilePreview';
 import { saveFile } from '../utils/fileStore';
+import { useTrashSync } from '../utils/trashSync';
 import {
   getFileType,
   newId as newDocId,
@@ -202,6 +203,10 @@ function BorrowLend({
   const [repTrash, setRepTrash] = useState(() =>
     loadTrash(REP_TRASH_KEY, 'repayment')
   );
+
+    // Server sync for the two trash lists (does nothing for a local account or when the server is off)
+  useTrashSync(TRASH_KEY, 'record', trash, setTrash);
+  useTrashSync(REP_TRASH_KEY, 'repayment', repTrash, setRepTrash);
 
   useEffect(() => {
     try {
