@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   createBackup,
   downloadBackup,
@@ -16,6 +16,8 @@ import {
 } from '../utils/migrate';
 
 function Backup() {
+    // Points to the hidden file input, so our own button can open the file window
+  const restoreInputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [pending, setPending] = useState(null); // { backup, info }
@@ -181,12 +183,29 @@ function Backup() {
         <h3>Restore from a backup</h3>
         <p>Choose a MyMoney backup file (.json) from your computer.</p>
 
-        <input
+                <input
+          ref={restoreInputRef}
           type="file"
           accept=".json,application/json"
           onChange={handleChoose}
           disabled={busy}
+          style={{ display: 'none' }}
         />
+
+        <button
+          type="button"
+          className="bk-submit"
+          onClick={() => {
+            try {
+              if (restoreInputRef.current) restoreInputRef.current.click();
+            } catch (error) {
+              // nothing to do: the page keeps working
+            }
+          }}
+          disabled={busy}
+        >
+          Choose backup file
+        </button>
 
         {pending && (
           <div className="bk-preview">
