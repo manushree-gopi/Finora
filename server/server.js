@@ -8,6 +8,7 @@ import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
 import fileRoutes from './routes/files.js';
+import { requireAuth } from './middleware/auth.js';
 import {
   ALLOWED_IMAGE_TYPES,
   buildGeminiRequest,
@@ -45,7 +46,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // 2. Which Gemini models can this key use?
-app.get('/api/models', async (req, res) => {
+app.get('/api/models', requireAuth, async (req, res) => {
   const key = process.env.GEMINI_API_KEY;
 
   if (!key) {
@@ -83,7 +84,7 @@ app.get('/api/models', async (req, res) => {
 // Body: { image: "<base64 text, no data: prefix>", mimeType: "image/jpeg" }
 // Answer: { ok: true, bill: { amount, language, vendor, date, billNumber,
 //                             handwritten, confidence, text } }
-app.post('/api/read-bill', async (req, res) => {
+app.post('/api/read-bill', requireAuth, async (req, res) => {
   const key = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL;
 
