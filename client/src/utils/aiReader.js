@@ -4,6 +4,7 @@
 //
 // Rule: a printed English bill that Tesseract read well stays with Tesseract.
 // A Tamil, handwritten or unclear bill goes to the AI automatically.
+import { getAuthToken } from './accountTypes';
 
 const API_URL = (
   (import.meta.env && import.meta.env.VITE_API_URL) ||
@@ -123,7 +124,10 @@ export const readBillWithAI = async (file) => {
   try {
     const response = await fetch(`${API_URL}/api/read-bill`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(getAuthToken() ? { Authorization: `Bearer ${getAuthToken()}` } : {}),
+      },
       body: JSON.stringify(picture),
       signal: controller.signal,
     });
