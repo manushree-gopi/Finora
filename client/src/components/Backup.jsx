@@ -157,7 +157,10 @@ function Backup() {
     <div className="bk-page">
       <div className="bk-heading">
         <h2>Backup & Restore</h2>
-        <p>Your data lives only in this browser. Keep a copy safe.</p>
+        <p>
+          Your data is saved on the server and also in this browser. Keep a
+          copy safe.
+        </p>
       </div>
 
       <div className="bk-section">
