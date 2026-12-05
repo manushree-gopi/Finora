@@ -8,6 +8,7 @@ import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
 import fileRoutes from './routes/files.js';
+import { authLimiter, signupLimiter } from './middleware/rateLimit.js';
 import { requireAuth } from './middleware/auth.js';
 import {
   ALLOWED_IMAGE_TYPES,
@@ -22,6 +23,9 @@ dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const app = express();
 
+// Render sits behind a proxy: needed so every visitor gets their own limit
+app.set('trust proxy', 1);
+
 const PORT = process.env.PORT || 5000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -31,6 +35,11 @@ const THINKING_LEVELS = ['low', 'medium', 'high'];
 
 app.use(cors({ origin: CLIENT_ORIGIN }));
 app.use(express.json({ limit: '25mb' }));
+// Slow down password guessing (must come before the auth routes)
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/password', authLimiter);
+app.use('/api/auth/signup', signupLimiter);
+
 // Login / signup routes (MongoDB)
 app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
