@@ -10,6 +10,7 @@ import BorrowLend from './components/BorrowLend';
 import Documents from './components/Documents';
 import Reminders from './components/Reminders';
 import Backup from './components/Backup';
+import Account from './components/Account';
 import DatePicker, { isFutureDate } from './components/DatePicker';
 import BillAttach from './components/BillAttach';
 import { PreviewModal, downloadStoredFile } from './components/FilePreview';
@@ -76,6 +77,7 @@ function App() {
   // Logged-in user comes from the saved session, so refresh keeps you logged in
   const [currentUser, setCurrentUser] = useState(() => getSessionUser());
   const [activePage, setActivePage] = useState('Dashboard');
+  const [showAccount, setShowAccount] = useState(false);
 
   // Account type only changes what is SHOWN. Data is never deleted or filtered by it.
   const accountType = normalizeType(currentUser && currentUser.userType);
@@ -87,8 +89,13 @@ function App() {
   const page = allowedPages.includes(activePage) ? activePage : 'Dashboard';
 
   const navigate = (target) => {
-    if (allowedPages.includes(target)) setActivePage(target);
+    if (allowedPages.includes(target)) {
+      setShowAccount(false);
+      setActivePage(target);
+    }
   };
+
+  const openAccount = () => setShowAccount(true);
 
   // Expense data
   const [expenses, setExpenses] = useState(() => loadList('expenses'));
@@ -201,12 +208,14 @@ function App() {
   // Login / logout / switch account type
   const handleLogin = (user) => {
     setCurrentUser(user);
+    setShowAccount(false);
     setActivePage('Dashboard');
   };
 
   const handleLogout = () => {
     logoutUser(); // only the session is removed, all data stays
     setCurrentUser(null);
+    setShowAccount(false);
     setActivePage('Dashboard');
   };
 
@@ -217,6 +226,7 @@ function App() {
 
     switchAccountType(currentUser.email, type); // saves type only, no data touched
     setCurrentUser({ ...currentUser, userType: type });
+    setShowAccount(false);
     setActivePage('Dashboard');
   };
 
@@ -611,6 +621,7 @@ function App() {
         accountType={accountType}
         allowedPages={allowedPages}
         onSwitchType={handleSwitchType}
+        onOpenAccount={openAccount}
         onLogout={handleLogout}
       />
 
@@ -622,7 +633,7 @@ function App() {
           <header className="dashboard-header">
 
             <div>
-              <h1>{page}</h1>
+              <h1>{showAccount ? 'Account' : page}</h1>
               <p>Welcome back! Manage your money smarter.</p>
             </div>
 
@@ -638,7 +649,11 @@ function App() {
 
           </header>
 
-          {page === 'Dashboard' ? (
+          {showAccount ? (
+
+            <Account user={currentUser} />
+
+          ) : page === 'Dashboard' ? (
 
             <Dashboard
               budget={budget}
