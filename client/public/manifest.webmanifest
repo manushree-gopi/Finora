@@ -2,6 +2,7 @@
   "name": "Finora (MyMoney Manager)",
   "short_name": "Finora",
   "description": "Track income, expenses, savings and bills in one place.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
