@@ -342,3 +342,54 @@ export function logoutUser() {
     /* ignore */
   }
 }
+
+// ---------- change password (needs a server login) ----------
+// Returns { ok: true } or { ok: false, error }. Never throws.
+// Local-only accounts (no server login) are not supported.
+export async function changePassword({ currentPassword, newPassword }) {
+  try {
+    const token = getAuthToken();
+
+    if (!USE_API || !token) {
+      return {
+        ok: false,
+        error:
+          'Password change needs a server login. This account is saved only on this device.',
+      };
+    }
+
+    const current = typeof currentPassword === 'string' ? currentPassword : '';
+    const next = typeof newPassword === 'string' ? newPassword : '';
+
+    if (!current || !next) {
+      return { ok: false, error: 'Please enter your current and new password.' };
+    }
+
+    const result = await apiRequest('/api/auth/password', {
+      method: 'PATCH',
+      body: { currentPassword: current, newPassword: next },
+      token,
+    });
+
+    if (result.networkError) return { ok: false, error: SERVER_DOWN_MESSAGE };
+
+    if (result.ok && result.data && result.data.ok) {
+      return { ok: true };
+    }
+
+    if (result.status === 401) {
+      return {
+        ok: false,
+        error: 'Your login has expired. Please log out and log in again.',
+      };
+    }
+
+    return {
+      ok: false,
+      error: (result.data && result.data.error) || 'Could not change the password. Try again.',
+    };
+  } catch (error) {
+    console.error('Change password failed:', error);
+    return { ok: false, error: 'Something went wrong. Please try again.' };
+  }
+}
