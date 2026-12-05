@@ -32,6 +32,7 @@ function Sidebar({
   accountType,
   allowedPages,
   onSwitchType = () => {},
+  onOpenAccount = () => {},
   onLogout = () => {},
 }) {
   const [showSwitch, setShowSwitch] = useState(false);
@@ -127,6 +128,14 @@ function Sidebar({
       </nav>
 
       <div className="sidebar-bottom">
+        <button
+          type="button"
+          style={{ ...smallButton, width: '100%', marginBottom: '10px' }}
+          onClick={onOpenAccount}
+        >
+          Account
+        </button>
+
         <button
           type="button"
           style={{ ...smallButton, width: '100%', marginBottom: '10px' }}
