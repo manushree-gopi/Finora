@@ -19,6 +19,9 @@ A full-stack personal finance web app to track expenses, income, budgets, saving
 - **Account types:** Student, Working Individual, and Expense Tracker views. The type only changes what is shown. Data is never deleted or filtered.
 - **Backup and restore:** download all data and bill files as one JSON file.
 - **Recently deleted:** deleted loan records and payments stay recoverable for 30 days.
+- **Change password:** logged-in users can change their password from the Account screen (the current password is required).
+- **Installable app (PWA):** can be installed on a phone or desktop and opens like a normal app. There is no cached service worker, so a new version shows up right after a deploy.
+- **Rate limiting:** failed logins, sign-ups and password changes are limited per network to slow down password guessing.
 
 ## How it works
 
