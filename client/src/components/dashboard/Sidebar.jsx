@@ -25,6 +25,21 @@ const smallButton = {
   cursor: 'pointer',
 };
 
+// Order of the pages in the sidebar (only the allowed pages are shown)
+const MENU_ORDER = [
+  'Dashboard',
+  'Income',
+  'Expenses',
+  'Budget',
+  'Borrow & Lend',
+  'Savings Goals',
+  'Documents',
+  'Reminders',
+  'Analytics',
+  'Backup',
+];
+
+
 function Sidebar({
   activePage,
   setActivePage,
@@ -38,9 +53,14 @@ function Sidebar({
   const [showSwitch, setShowSwitch] = useState(false);
 
   // Only the pages allowed for this account type are shown (data is never deleted)
-  const menuItems = Array.isArray(allowedPages)
+  const unsortedItems = Array.isArray(allowedPages)
     ? MENU_ITEMS.filter((item) => allowedPages.includes(item.name))
     : MENU_ITEMS;
+
+  // Show the pages in our order (this does not change which pages are allowed)
+  const menuItems = [...unsortedItems].sort(
+    (a, b) => MENU_ORDER.indexOf(a.name) - MENU_ORDER.indexOf(b.name)
+  );
 
   const currentType =
     accountType ||
