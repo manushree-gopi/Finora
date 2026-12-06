@@ -3,7 +3,7 @@
 A full-stack personal finance web app to track expenses, income, budgets, savings goals, and money you borrowed or lent. Bills can be attached as photos or PDFs, and handwritten or Tamil bills are read with AI.
 
 **Live demo:** https://finora-cwm.pages.dev
-**Demo login:** demouserfortesting@gmail.com / demouser@2004
+**Demo login:** demouserfortesting04@gmail.com / demouser@2004
 
 > The server runs on a free plan and sleeps after 15 minutes without traffic, so the first load can take up to a minute.
 
