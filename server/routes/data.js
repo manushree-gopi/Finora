@@ -176,7 +176,7 @@ router.post('/:type', requireAuth, requireDatabase, checkType, async (req, res) 
       const saved = await Budget.findOneAndUpdate(
         { userId },
         { $set: fields },
-        { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true }
       );
 
       return res.json({ ok: true, type, data: saved.toClientJSON() });
@@ -220,7 +220,7 @@ router.post('/:type', requireAuth, requireDatabase, checkType, async (req, res) 
       const saved = await Trash.findOneAndUpdate(
         { userId, kind, itemId: item.id },
         { $set: update },
-        { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true }
       );
 
       return res.json({ ok: true, type, data: saved.toClientJSON() });
@@ -250,7 +250,7 @@ router.post('/:type', requireAuth, requireDatabase, checkType, async (req, res) 
     const saved = await Model.findOneAndUpdate(
       { userId, clientId },
       { $set: fields },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true }
     );
 
     res.json({ ok: true, type, data: saved.toClientJSON() });
