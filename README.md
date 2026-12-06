@@ -23,6 +23,14 @@ A full-stack personal finance web app to track expenses, income, budgets, saving
 - **Installable app (PWA):** can be installed on a phone or desktop and opens like a normal app. There is no cached service worker, so a new version shows up right after a deploy.
 - **Rate limiting:** failed logins, sign-ups and password changes are limited per network to slow down password guessing.
 
+## Screenshots
+
+| Dashboard | Expenses |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Expenses](docs/screenshots/expenses.png) |
+| **Analytics** | **Account (change password)** |
+| ![Analytics](docs/screenshots/analytics.png) | ![Account](docs/screenshots/account.png) |
+
 ## How it works
 
 - **Offline-first sync:** the app keeps working from the browser when the server is down. Changes made offline are saved to the server when it comes back. Safeguards stop a bug from deleting many records at once.
