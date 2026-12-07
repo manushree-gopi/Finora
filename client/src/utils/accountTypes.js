@@ -393,3 +393,70 @@ export async function changePassword({ currentPassword, newPassword }) {
     return { ok: false, error: 'Something went wrong. Please try again.' };
   }
 }
+
+// ---------- forgot / reset password (no login needed) ----------
+// Both return { ok: true } or { ok: false, error }. Never throw.
+export async function requestPasswordReset(email) {
+  try {
+    if (!USE_API) {
+      return { ok: false, error: 'Password reset needs the server. Please try again later.' };
+    }
+
+    const e = cleanEmail(email);
+
+    if (!e) return { ok: false, error: 'Please enter your email.' };
+
+    const result = await apiRequest('/api/auth/forgot-password', {
+      method: 'POST',
+      body: { email: e },
+    });
+
+    if (result.networkError) return { ok: false, error: SERVER_DOWN_MESSAGE };
+
+    if (result.ok && result.data && result.data.ok) {
+      return {
+        ok: true,
+        message:
+          result.data.message || 'If this email has an account, a reset link has been sent.',
+      };
+    }
+
+    return {
+      ok: false,
+      error: (result.data && result.data.error) || 'Could not send the reset email. Try again.',
+    };
+  } catch (error) {
+    console.error('Forgot password failed:', error);
+    return { ok: false, error: 'Something went wrong. Please try again.' };
+  }
+}
+
+export async function resetPasswordWithToken({ token, newPassword }) {
+  try {
+    if (!USE_API) {
+      return { ok: false, error: 'Password reset needs the server. Please try again later.' };
+    }
+
+    const t = typeof token === 'string' ? token.trim() : '';
+    const next = typeof newPassword === 'string' ? newPassword : '';
+
+    if (!t || !next) return { ok: false, error: 'Please enter a new password.' };
+
+    const result = await apiRequest('/api/auth/reset-password', {
+      method: 'POST',
+      body: { token: t, newPassword: next },
+    });
+
+    if (result.networkError) return { ok: false, error: SERVER_DOWN_MESSAGE };
+
+    if (result.ok && result.data && result.data.ok) return { ok: true };
+
+    return {
+      ok: false,
+      error: (result.data && result.data.error) || 'Could not reset the password. Try again.',
+    };
+  } catch (error) {
+    console.error('Reset password failed:', error);
+    return { ok: false, error: 'Something went wrong. Please try again.' };
+  }
+}
