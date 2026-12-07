@@ -9,6 +9,7 @@ import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
 import fileRoutes from './routes/files.js';
 import { authLimiter, signupLimiter } from './middleware/rateLimit.js';
+import passwordResetRoutes from './routes/passwordReset.js';
 import { requireAuth } from './middleware/auth.js';
 import {
   ALLOWED_IMAGE_TYPES,
@@ -39,6 +40,9 @@ app.use(express.json({ limit: '25mb' }));
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/password', authLimiter);
 app.use('/api/auth/signup', signupLimiter);
+
+// Forgot / reset password (before the auth routes)
+app.use('/api/auth', passwordResetRoutes);
 
 // Login / signup routes (MongoDB)
 app.use('/api/auth', authRoutes);
