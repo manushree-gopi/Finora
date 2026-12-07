@@ -11,6 +11,8 @@ import Documents from './components/Documents';
 import Reminders from './components/Reminders';
 import Backup from './components/Backup';
 import Account from './components/Account';
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
 import DatePicker, { isFutureDate } from './components/DatePicker';
 import BillAttach from './components/BillAttach';
 import { PreviewModal, downloadStoredFile } from './components/FilePreview';
@@ -73,11 +75,23 @@ const loadBudget = () => {
   return { overall: 0, categories: {} };
 };
 
+// The reset link in the email looks like https://site/?reset=TOKEN
+const readResetToken = () => {
+  try {
+    const token = new URLSearchParams(window.location.search).get('reset');
+    return token ? token.trim() : '';
+  } catch (error) {
+    return '';
+  }
+};
+
 function App() {
   // Logged-in user comes from the saved session, so refresh keeps you logged in
   const [currentUser, setCurrentUser] = useState(() => getSessionUser());
   const [activePage, setActivePage] = useState('Dashboard');
   const [showAccount, setShowAccount] = useState(false);
+  const [authScreen, setAuthScreen] = useState('login'); // 'login' or 'forgot'
+  const [resetToken, setResetToken] = useState(() => readResetToken());
 
   // Account type only changes what is SHOWN. Data is never deleted or filtered by it.
   const accountType = normalizeType(currentUser && currentUser.userType);
@@ -606,9 +620,34 @@ function App() {
     return icons[categoryName] || '💳';
   };
 
-  // Login
+  // Password reset link from the email (works logged in or not)
+  if (resetToken) {
+    const finishReset = () => {
+      try {
+        window.history.replaceState({}, '', window.location.pathname);
+      } catch (error) {
+        // nothing to do
+      }
+
+      setResetToken('');
+      setAuthScreen('login');
+    };
+
+    return <ResetPassword token={resetToken} onDone={finishReset} />;
+  }
+
+  // Login / forgot password
   if (!currentUser) {
-    return <Login onLogin={handleLogin} />;
+    if (authScreen === 'forgot') {
+      return <ForgotPassword onBack={() => setAuthScreen('login')} />;
+    }
+
+    return (
+      <Login
+        onLogin={handleLogin}
+        onForgot={() => setAuthScreen('forgot')}
+      />
+    );
   }
 
   return (
