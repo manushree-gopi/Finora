@@ -27,6 +27,14 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false, // not returned in queries unless asked for
     },
+    resetTokenHash: {
+      type: String,
+      select: false,
+    },
+    resetTokenExpires: {
+      type: Date,
+      select: false,
+    },
     accountType: {
       type: String,
       enum: ACCOUNT_TYPES,
