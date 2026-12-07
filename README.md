@@ -22,6 +22,7 @@ A full-stack personal finance web app to track expenses, income, budgets, saving
 - **Change password:** logged-in users can change their password from the Account screen (the current password is required).
 - **Installable app (PWA):** can be installed on a phone or desktop and opens like a normal app. There is no cached service worker, so a new version shows up right after a deploy.
 - **Rate limiting:** failed logins, sign-ups and password changes are limited per network to slow down password guessing.
+- **Forgot password:** a reset link is sent by email (valid for 1 hour, works only once). Only a hash of the reset token is stored.
 
 ## Screenshots
 
