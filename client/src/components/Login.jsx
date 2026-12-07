@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ACCOUNT_TYPES, DEFAULT_TYPE, signupUser, loginUser } from '../utils/accountTypes';
 
-function Login({ onLogin }) {
+function Login({ onLogin, onForgot = () => {} }) {
   const [isSignup, setIsSignup] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -181,6 +181,26 @@ function Login({ onLogin }) {
             )}
 
             {error && <div className="auth-error" role="alert">{error}</div>}
+
+            {!isSignup && (
+              <div style={{ textAlign: 'right', margin: '-6px 0 14px' }}>
+                <button
+                  type="button"
+                  onClick={onForgot}
+                  style={{
+                    border: 'none',
+                    background: 'none',
+                    color: '#5145b8',
+                    fontWeight: 700,
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
 
             <button className="auth-button" type="submit" disabled={loading}>
               {loading ? 'Please wait...' : isSignup ? 'Create Account →' : 'Login →'}
